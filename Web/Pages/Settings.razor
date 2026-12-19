@@ -1,0 +1,171 @@
+@page "/open-extracts"
+@layout OpenExtracts.Web.Layouts.MainLayout
+@inject ConfigService ConfigService
+
+<MudContainer MaxWidth="MaxWidth.Medium">
+    <MudExpansionPanels MultiExpansion="true">
+
+        @* General *@
+        <MudExpansionPanel Text="General" Expanded="true">
+            <MudStack Spacing="1" Class="pa-2">
+                <MudSwitch @bind-Value="Config.General.Enabled"
+                           Label="Enabled"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
+                    Enable or disable the mod entirely.
+                </MudText>
+
+                <MudSwitch @bind-Value="Config.General.Debug"
+                           Label="Debug Logging"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Style="color: var(--mud-palette-text-secondary);">
+                    Log each change made to each extract to the server console.
+                </MudText>
+            </MudStack>
+        </MudExpansionPanel>
+
+        @* Extracts *@
+        <MudExpansionPanel Text="Extracts" Expanded="true">
+            <MudStack Spacing="1" Class="pa-2">
+                <MudSwitch @bind-Value="Extracts.IgnoreEntryPoint"
+                           Label="Ignore Entry Point"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
+                    Make extracts available no matter what side of the map you spawned on.
+                </MudText>
+
+                <MudSwitch @bind-Value="Extracts.IgnoreCliffRequirements"
+                           Label="Ignore Cliff Requirements"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
+                    Make cliff extracts usable without a paracord, without a red rebel, and with an armored rig.
+                </MudText>
+
+                <MudSwitch @bind-Value="Extracts.IgnoreBackpackRequirements"
+                           Label="Ignore Backpack Requirements"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
+                    Make no-backpack extracts usable with a backpack.
+                </MudText>
+
+                <MudSwitch @bind-Value="Extracts.ResetTimerOnLeave"
+                           Label="Reset Timer On Leave"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Class="mb-3" Style="color: var(--mud-palette-text-secondary);">
+                    Reset the timer of vehicle and co-op extracts when the player leaves the extract area.
+                </MudText>
+
+                <MudNumericField @bind-Value="Extracts.MaxExtractionTime"
+                                 Label="Maximum Extraction Time (seconds)"
+                                 HelperText="Extracts that take longer than this are shortened to it."
+                                 Variant="Variant.Outlined"
+                                 Immediate="true"
+                                 Min="0" Step="5" />
+            </MudStack>
+        </MudExpansionPanel>
+
+        @* Random Extracts *@
+        <MudExpansionPanel Text="Random Extracts">
+            <MudStack Spacing="1" Class="pa-2">
+                <MudSwitch @bind-Value="Extracts.Random.Enabled"
+                           Label="Adjust Random Extract Chances"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Style="color: var(--mud-palette-text-secondary);">
+                    Set the percentage chance that each random extract is available in a raid.
+                </MudText>
+
+                @if (Extracts.Random.Enabled)
+                {
+                    <MudDivider Class="my-2" />
+
+                    <MudExpansionPanels MultiExpansion="true">
+                        @foreach (var (_, (configKey, label)) in ModConfig.LocationMap)
+                        {
+                            if (Extracts.Random.Chances.TryGetValue(configKey, out var chances))
+                            {
+                                var locationChances = chances;
+                                <MudExpansionPanel Text="@label">
+                                    <MudStack Spacing="2">
+                                        @foreach (var extractName in locationChances.Keys.ToList())
+                                        {
+                                            var name = extractName;
+                                            <MudNumericField T="double"
+                                                             Value="locationChances[name]"
+                                                             ValueChanged="value => locationChances[name] = value"
+                                                             Label="@($"{name} (%)")"
+                                                             Variant="Variant.Outlined"
+                                                             Immediate="true"
+                                                             Min="0" Max="100" Step="5" />
+                                        }
+                                    </MudStack>
+                                </MudExpansionPanel>
+                            }
+                        }
+                    </MudExpansionPanels>
+                }
+            </MudStack>
+        </MudExpansionPanel>
+
+        @* Co-op Extracts *@
+        <MudExpansionPanel Text="Co-op Extracts">
+            <MudStack Spacing="1" Class="pa-2">
+                <MudSwitch @bind-Value="Extracts.Cooperation.ConvertToPayment"
+                           Label="Convert To Payment"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Style="color: var(--mud-palette-text-secondary);">
+                    Make co-op extracts usable by paying, like vehicle extracts.
+                </MudText>
+
+                @if (Extracts.Cooperation.ConvertToPayment)
+                {
+                    <MudDivider Class="my-2" />
+                    <MudTextField @bind-Value="Extracts.Cooperation.Item"
+                                  Label="Payment Item ID"
+                                  HelperText="The default is 5696686a4bdc2da3298b456a (Dollars). Find item IDs at db.sp-tarkov.com."
+                                  Variant="Variant.Outlined"
+                                  Immediate="true" />
+                    <MudNumericField @bind-Value="Extracts.Cooperation.Number"
+                                     Label="Payment Amount"
+                                     HelperText="The number of items required for payment."
+                                     Variant="Variant.Outlined"
+                                     Immediate="true"
+                                     Min="0" Max="ModConfig.MaxPaymentNumber" Step="5" />
+                }
+            </MudStack>
+        </MudExpansionPanel>
+
+        @* Vehicle Extracts *@
+        <MudExpansionPanel Text="Vehicle Extracts">
+            <MudStack Spacing="1" Class="pa-2">
+                <MudSwitch @bind-Value="Extracts.Vehicle.AdjustPayment"
+                           Label="Adjust Payment"
+                           Color="Color.Primary" />
+                <MudText Typo="Typo.body2" Style="color: var(--mud-palette-text-secondary);">
+                    Change the item and amount that vehicle extracts require.
+                </MudText>
+
+                @if (Extracts.Vehicle.AdjustPayment)
+                {
+                    <MudDivider Class="my-2" />
+                    <MudTextField @bind-Value="Extracts.Vehicle.Item"
+                                  Label="Payment Item ID"
+                                  HelperText="The default is 5449016a4bdc2d6f028b456f (Roubles). Find item IDs at db.sp-tarkov.com."
+                                  Variant="Variant.Outlined"
+                                  Immediate="true" />
+                    <MudNumericField @bind-Value="Extracts.Vehicle.Number"
+                                     Label="Payment Amount"
+                                     HelperText="The number of items required for payment."
+                                     Variant="Variant.Outlined"
+                                     Immediate="true"
+                                     Min="0" Max="ModConfig.MaxPaymentNumber" Step="500" />
+                }
+            </MudStack>
+        </MudExpansionPanel>
+
+    </MudExpansionPanels>
+</MudContainer>
+
+@code {
+    private ModConfig Config => ConfigService.Config;
+    private ExtractSettings Extracts => ConfigService.Config.Extracts;
+}

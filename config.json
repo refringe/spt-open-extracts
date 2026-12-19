@@ -1,0 +1,56 @@
+{
+    "general": {
+        "enabled": true,
+        "debug": false
+    },
+    "extracts": {
+        "ignoreEntryPoint": false,
+        "ignoreCliffRequirements": false,
+        "ignoreBackpackRequirements": false,
+        "maxExtractionTime": 60,
+        "resetTimerOnLeave": false,
+        "random": {
+            "enabled": false,
+            "chances": {
+                "customs": {
+                    "Smuggler's Boat": 50,
+                    "ZB-1012": 50,
+                    "Old Gas Station": 50,
+                    "Dorms V-Ex": 50
+                },
+                "interchange": {
+                    "PP Exfil": 50
+                },
+                "laboratory": {
+                    "lab_Parking_Gate": 60,
+                    "lab_Hangar_Gate": 60
+                },
+                "lighthouse": {
+                    "V-Ex_light": 50
+                },
+                "shoreline": {
+                    "Pier Boat": 50
+                },
+                "streets": {
+                    "E7_car": 50,
+                    "E8_yard": 40
+                },
+                "woods": {
+                    "ZB-016": 66,
+                    "RUAF Gate": 66,
+                    "ZB-014": 66
+                }
+            }
+        },
+        "cooperation": {
+            "convertToPayment": false,
+            "item": "5696686a4bdc2da3298b456a",
+            "number": 75
+        },
+        "vehicle": {
+            "adjustPayment": false,
+            "item": "5449016a4bdc2d6f028b456f",
+            "number": 5000
+        }
+    }
+}
